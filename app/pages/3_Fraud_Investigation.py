@@ -168,15 +168,19 @@ AUDIT_LOG_PATH = (
 # ==================================================
 
 @st.cache_data(show_spinner=False)
-def load_audit_records() -> list[dict]:
+def load_audit_records(
+    file_path: str,
+    modified_time: float,
+) -> list[dict]:
 
-    if not AUDIT_LOG_PATH.exists():
+    path = Path(file_path)
+
+    if not path.exists():
         return []
 
     records = []
 
-    with AUDIT_LOG_PATH.open("r", encoding="utf-8") as file:
-
+    with path.open("r", encoding="utf-8") as file:
         for line in file:
 
             if not line.strip():
@@ -192,8 +196,6 @@ def load_audit_records() -> list[dict]:
                 continue
 
     return records
-
-
 # ==================================================
 # BUILD INVESTIGATION CASES
 # ==================================================
@@ -498,7 +500,10 @@ with main_col:
     # ==================================================
 
     try:
-        audit_records = load_audit_records()
+        audit_records = load_audit_records(
+            str(AUDIT_LOG_PATH),
+            AUDIT_LOG_PATH.stat().st_mtime
+        )
 
     except Exception:
         st.error(
